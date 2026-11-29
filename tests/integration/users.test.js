@@ -24,7 +24,7 @@ afterAll(async () => {
 
 describe('GET /users/:id', () => {
 
-  test('retourne 200 et l’utilisateur existant', async () => {
+  test('retourne 200 et lï¿½utilisateur existant', async () => {
     const res = await request(app).get('/users/1');
 
     expect(res.status).toBe(200);
@@ -43,7 +43,7 @@ describe('GET /users/:id', () => {
     expect(res.status).toBe(400);
   });
 
-  test('résiste à une tentative d’injection SQL', async () => {
+  test('rï¿½siste ï¿½ une tentative dï¿½injection SQL', async () => {
     const attaque = encodeURIComponent('1; DROP TABLE users;--');
 
     const res = await request(app).get('/users/' + attaque);
@@ -53,6 +53,11 @@ describe('GET /users/:id', () => {
     const result = await db.query('SELECT COUNT(*) FROM users');
 
     expect(Number(result.rows[0].count)).toBe(1);
+  });
+
+  test('ne divulgue pas la technologie du serveur', async () => {
+    const res = await request(app).get('/users/1');
+    expect(res.headers['x-powered-by']).toBeUndefined();
   });
 
 });
